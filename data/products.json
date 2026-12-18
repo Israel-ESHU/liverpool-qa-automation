@@ -1,0 +1,140 @@
+[
+  {
+    "id": "botas_hombre",
+    "categoria": "Zapatos de hombre > Botas",
+    "busqueda": "botas hombre",
+    "debe_contener": [
+      "bota",
+      "hombre"
+    ],
+    "alguna_de": [],
+    "requiere_talla": true,
+    "menu": {
+      "ruta": [
+        "Zapatos",
+        "Hombre",
+        "Botas"
+      ]
+    }
+  },
+  {
+    "id": "mocasines_hombre",
+    "categoria": "Zapatos de hombre > Mocasines",
+    "busqueda": "mocasines hombre",
+    "debe_contener": [
+      "mocasin",
+      "hombre"
+    ],
+    "alguna_de": [],
+    "requiere_talla": true,
+    "menu": {
+      "ruta": [
+        "Zapatos",
+        "Hombre",
+        "Mocasines de hombre"
+      ]
+    }
+  },
+  {
+    "id": "perfume",
+    "categoria": "Perfumes",
+    "busqueda": "perfume",
+    "debe_contener": [],
+    "alguna_de": [
+      "perfume",
+      "eau de",
+      "edt",
+      "edp",
+      "fragancia",
+      "parfum"
+    ],
+    "requiere_talla": false,
+    "menu": {
+      "ruta": [
+        "Belleza",
+        "Perfumes"
+      ]
+    }
+  },
+  {
+    "id": "computadora_lenovo",
+    "categoria": "Electrónicos > Computadora Lenovo",
+    "busqueda": "computadora lenovo",
+    "debe_contener": [
+      "lenovo"
+    ],
+    "alguna_de": [
+      "laptop",
+      "computadora",
+      "ideapad",
+      "thinkpad",
+      "notebook",
+      "all in one"
+    ],
+    "requiere_talla": false,
+    "menu": {
+      "ruta": [
+        "Electrónica",
+        "Computación",
+        "Laptops"
+      ],
+      "marca": "LENOVO"
+    }
+  },
+  {
+    "id": "pantalla_sony",
+    "categoria": "Electrónicos > Pantalla Sony",
+    "busqueda": "pantalla sony",
+    "debe_contener": [
+      "sony"
+    ],
+    "alguna_de": [
+      "pantalla",
+      "tv",
+      "television",
+      "bravia",
+      "smart"
+    ],
+    "requiere_talla": false,
+    "menu": {
+      "ruta": [
+        "Electrónica",
+        "TV y Video",
+        "Pantallas"
+      ],
+      "marca": "SONY"
+    }
+  },
+  {
+    "id": "xbox",
+    "categoria": "Electrónicos > Xbox",
+    "busqueda": "xbox series s",
+    "debe_contener": [
+      "xbox",
+      "consola"
+    ],
+    "alguna_de": [],
+    "requiere_talla": false,
+    "landing_subcategoria": "Consolas",
+    "categoria_esperada": [
+      "consolas"
+    ],
+    "excluir": [
+      "juego",
+      "control",
+      "cargador",
+      "suscripcion",
+      "tarjeta",
+      "audifono",
+      "headset",
+      "volante"
+    ],
+    "menu": {
+      "ruta": [
+        "Videojuegos",
+        "Xbox",
+        "Consolas Xbox"
+      ]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+name: Liverpool QA Automation
+
+# Por defecto sólo corren las pruebas unitarias: no abren navegador ni tocan el sitio.
+# Las pruebas contra liverpool.com.mx se lanzan a mano: el sitio es productivo y puede bloquear IPs de CI.
+# Sin reintentos (--reruns): un fallo intermitente debe quedar visible.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      marker:
+        description: "Marker de pytest: unit (sin navegador) o, contra el sitio productivo, smoke, functional, negative, edge, e2e"
+        default: "unit"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: pip install -r requirements.txt
+      - name: Run tests
+        env:
+          MARKER: ${{ github.event.inputs.marker || 'unit' }}
+          HEADLESS: "true"
+          LIVERPOOL_EMAIL: ${{ secrets.LIVERPOOL_EMAIL }}
+          LIVERPOOL_PASSWORD: ${{ secrets.LIVERPOOL_PASSWORD }}
+        run: pytest -m "$MARKER" -p no:rerunfailures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte
+          path: reports/
