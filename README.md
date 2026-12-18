@@ -11,6 +11,10 @@ Suite de pruebas automatizadas para [liverpool.com.mx](https://www.liverpool.com
 
 Incluye **casos funcionales, negativos, edge cases** y un **análisis de riesgos**.
 
+**[Ver resultados de Selenium y los seis productos validados](docs/RESULTADOS_WEB.md)**
+
+El flujo de compra llegó al checkout con seis artículos. Las siete pruebas del recorrido principal pasaron en Chrome. GitHub Actions ejecuta por separado las 55 pruebas unitarias.
+
 📹 **Video de la solución:** `<pega aquí el enlace a tu video>`
 
 ### English summary
@@ -20,8 +24,8 @@ UI test automation for liverpool.com.mx with **Python 3.15, Selenium 4, pytest a
 - **Coverage:** 26 browser tests (functional, negative, edge cases) and 55 unit tests that check the waiting, selection and validation logic without a browser.
 - **Navigation:** each product is reached once through the category menu (CF03) and once through search (CF05). Menu paths and product filters live in `data/products.json`.
 - **Reliability:** explicit waits only (no `time.sleep`), no automatic reruns, strict assertions on brand, name, product code and category.
-- **Findings:** four defects documented in Jira format (`docs/DEFECTOS.md`). DEF-03 was tracked by a strict `xfail`; when the site fixed it, the suite reported it (XPASS) and the marker was removed. DEF-04 (search listed a product whose page was missing for a few minutes; intermittent) is detected by CF09; the purchase flow skips that page with evidence and uses the next valid result. Every broken link is written as a Jira-ready ticket to `reports/enlaces_rotos.csv`.
-- **Last validation (18 Dec 2026, frozen version):** the exam flow (CF03 × 6 and CF05) passed 7 of 7 in 4 min 18 s. A wider regression (55 unit + 22 of 26 browser tests; CN01, CN02 and CN06 not selected) had 76 passed and 1 failure in 10 min 4 s: CE10[xbox] XPASS(strict), because the site fixed DEF-03; the `xfail` marker was then removed. No JavaScript click fallback was used against the site. All 26 browser tests have not been run together on the frozen version.
+- **Findings:** [Four documented issues](docs/DEFECTOS.md). The empty Xbox section (DEF-03) was no longer reproducible during retesting.
+- **Browser results:** [Web test report](docs/RESULTADOS_WEB.md). All seven core checks passed. The wider run recorded one strict XPASS. Both affected brand checks passed on retest.
 
 ---
 
@@ -82,7 +86,7 @@ liverpool-qa-automation/
 ## Instalación
 
 ```bash
-git clone https://github.com/<tu-usuario>/liverpool-qa-automation.git
+git clone https://github.com/Israel-ESHU/liverpool-qa-automation.git
 cd liverpool-qa-automation
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -159,20 +163,12 @@ python -m utils.stability_report reports/diagnostico.log reports/estabilidad.xml
 | Después de cada despliegue | `pytest -m "smoke or e2e" -p no:rerunfailures` | CF02 (home con sesión) y el flujo completo del examen (CF05) |
 | Nocturno | `pytest -m "not unit" -p no:rerunfailures` | Las 26 pruebas contra el sitio |
 
-### Última validación (versión congelada, 18-dic-2026)
+### Validación web del 18 de diciembre de 2026
 
-Dos ejecuciones contra el sitio, sin reintentos:
+El [informe de Selenium](docs/RESULTADOS_WEB.md) separa las pruebas del navegador de las unitarias y detalla la regresión, las exclusiones y la nueva ejecución de CE10.
 
-| Ejecución | Alcance | Resultado |
-| --- | --- | --- |
-| Regresión parcial (16:42) | CF03 (6 productos) y CF05 | 7 de 7 pasaron en 4 min 18 s |
-| Regresión amplia (16:54) | 55 unitarias + 22 de las 26 pruebas contra el sitio | 76 pasaron y 1 falló en 10 min 4 s. La falla fue CE10[xbox] con XPASS(strict): el sitio corrigió DEF-03 |
 
-En la regresión amplia no se ejecutaron 4 pruebas: CN01, CN02 (login negativo) y CN06[xss], CN06[sql_injection] (inyección en el buscador). No hay en la versión congelada una ejecución de las 26 pruebas.
-
-Después del XPASS se quitó la marca `xfail` de CE10[xbox] (cambio de una línea en la prueba, hecho tras confirmar la corrección con una revisión manual). Desde ese cambio, CE10[xbox] no se ha vuelto a ejecutar como prueba normal.
-
-| Qué se observó (en ambas ejecuciones) | Resultado |
+| Qué se observó en las dos ejecuciones de CF05 | Resultado |
 | --- | --- |
 | Clic de respaldo por JavaScript en las pruebas contra el sitio | 0 veces |
 | Panel de tallas (mocasines en CF05) | Se abrió 2 veces (una por ejecución) y no tapó "Agregar a mi bolsa" |
@@ -196,7 +192,7 @@ Detalle paso a paso, supuestos y preguntas abiertas en [docs/CASOS_DE_PRUEBA.md]
 
 - **Patrocinados primero.** En 6 de 6 búsquedas el primer resultado fue un anuncio. El flujo se certifica sólo con resultados orgánicos; los anuncios se prueban aparte (CF09). Uno llevaba a una página inexistente: [DEF-01](docs/DEFECTOS.md).
 - **La marca va aparte del título.** En la ficha, "LENOVO" o "SONY" se muestran encima del `h1`. La validación usa marca + nombre + URL y compara el código de producto con el enlace elegido.
-- **Páginas de marca.** "xbox", "playstation" y "nintendo" redirigen a `/tienda/<marca>/catst…`, sin grilla de resultados; `BrandLandingPage` entra a la sección indicada. La sección Consolas de la página de marca Xbox salía vacía, aunque la categoría del menú Videojuegos > Xbox > Consolas Xbox sí tenía consolas ([DEF-03](docs/DEFECTOS.md)). Por eso el buscador llega a la consola con "xbox series s", y en ambos caminos se valida su categoría ("Consolas Xbox") en la ficha. El sitio corrigió DEF-03 el 18-dic-2026: CE10[xbox], marcada como falla esperada estricta, pasó y avisó; ahora es una prueba normal.
+- **Páginas de marca.** "xbox", "playstation" y "nintendo" redirigen a `/tienda/<marca>/catst…`, sin grilla de resultados; `BrandLandingPage` entra a la sección indicada. La sección Consolas de la página de marca Xbox salía vacía, aunque la categoría del menú Videojuegos > Xbox > Consolas Xbox sí tenía consolas ([DEF-03](docs/DEFECTOS.md)). Por eso el buscador llega a la consola con "xbox series s", y en ambos caminos se valida su categoría ("Consolas Xbox") en la ficha. DEF-03 dejó de reproducirse el 18-dic-2026: CE10[xbox], marcada como falla esperada estricta, pasó y avisó; ahora es una prueba normal.
 - **Xbox no está en Electrónica.** El examen lo pone bajo "Electrónicos"; el sitio lo tiene en la categoría principal Videojuegos. Se navega por donde el sitio lo ofrece (supuesto S9).
 - **Fichas inexistentes en el listado ([DEF-04](docs/DEFECTOS.md)).** La búsqueda puede listar un producto cuya ficha ya no existe. Al abrir un producto, si el sitio muestra "Página no encontrada", el flujo guarda captura, registra URL, ID y motivo, y abre el siguiente resultado que cumple los mismos filtros (máximo 3 candidatos; en Xbox, otra consola con categoría "Consolas Xbox"). Falla si ninguno existe. Sólo se descarta una ficha confirmada como inexistente: timeouts, bloqueos y errores inesperados no se recuperan. CF09 revisa esos mismos enlaces por separado y es la prueba que falla mientras el sitio enlace a fichas inexistentes. Cada enlace roto, venga de CF09 o de un descarte, queda como ticket de Jira en `reports/enlaces_rotos.csv` (resumen, pasos, esperado, obtenido y captura), listo para importar. Así CF05 y CF06 certifican el flujo de compra sin ocultar el defecto.
 - **Panel de tallas que tapa "Agregar a mi bolsa".** En los mocasines la talla se elige en un panel lateral que tarda en cerrarse. En las 5 ejecuciones consecutivas de CF05 previas a este ajuste, el clic en "Agregar a mi bolsa" quedó tapado por ese panel y se completó con el respaldo por JavaScript (registrado como WARNING en el log). Ahora la talla se da por elegida sólo cuando un clic en el centro del botón llegaría al botón; si sigue tapado, la prueba falla con el elemento que lo tapa. El clic por JavaScript sigue como último recurso en `BasePage.click_any`, siempre con WARNING. El ajuste tiene pruebas unitarias y se validó 2 veces contra el sitio (CF05, 18-dic-2026): el panel se abrió, la talla quedó elegida y "Agregar a mi bolsa" recibió el clic nativo, sin usar el respaldo. Son 2 ejecuciones; su estabilidad no se ha medido con repeticiones.

@@ -81,20 +81,20 @@ Ambiente común: producción, https://www.liverpool.com.mx · Chrome · Windows 
 
 ---
 
-## DEF-03 · La sección "Consolas" de la página de marca Xbox aparece vacía (corregido)
+## DEF-03 · La sección "Consolas" de la página de marca Xbox aparece vacía (no reproducido en la última revisión)
 
 | Campo | Valor |
 | --- | --- |
 | Resumen | Buscar "xbox" lleva a la página de marca, cuya sección Consolas muestra "0 artículos" aunque hay consolas Xbox a la venta |
 | Tipo | Bug (se reclasificaría como mejora de usabilidad si el negocio considera intencional la separación de categorías) |
-| Estado | **Corregido en producción** · verificado el 18-dic-2026 a las 16:56 por CE10[xbox] (XPASS de la falla esperada estricta) y por una revisión manual |
+| Estado | **No reproducido en la última revisión** · verificado el 18-dic-2026 a las 16:56 por CE10[xbox] (XPASS de la falla esperada estricta) y por una revisión manual |
 | Prioridad | Media |
 | Severidad | Media: el cliente que entra por la marca no encuentra consolas que sí se venden |
 | Componente | Catálogo / Páginas de marca |
 | Etiquetas | `xbox`, `categorias`, `pagina-de-marca` |
 | Ambiente | Común · detectado entre 01:00 y 03:07, confirmado manualmente a las 13:05 y por el menú a las 14:15 |
-| Reproducibilidad | Siempre, en todas las ejecuciones del día hasta la corrección |
-| Prueba relacionada | `test_ce10_busqueda_de_marca_lleva_a_pagina_de_marca[xbox]`. Estuvo marcada como falla esperada estricta (`xfail`); al corregirse pasó (XPASS), la suite lo avisó y se quitó la marca. Ahora es una prueba normal que vigila que el defecto no vuelva |
+| Reproducibilidad | Se observó en las primeras ejecuciones. No se confirmó la causa del cambio. |
+| Prueba relacionada | `test_ce10_busqueda_de_marca_lleva_a_pagina_de_marca[xbox]`. Estuvo marcada como falla esperada estricta (`xfail`); al aparecer un producto pasó (XPASS), la suite lo avisó y se quitó la marca. Ahora es una prueba normal que vigila que el defecto no vuelva |
 
 **Pasos para reproducir**
 1. Buscar `xbox`. El sitio lleva a la página de marca `/tienda/xbox/catst91194541`.
@@ -112,7 +112,7 @@ El sitio tenía dos categorías de consolas Xbox y la página de marca usaba la 
 
 **Evidencia:** capturas de la revisión manual (13:05 y 13:08), no incluidas en el repositorio.
 
-**Corrección (18-dic-2026, 16:56):** la sección Consolas de la página de marca muestra "1 artículos" (MICROSOFT Consola Xbox Series S de 512 GB). La sección ya no está vacía, que es lo que describe este defecto. Queda como observación que lista 1 consola, mientras que la categoría del menú tenía 4 cuando se detectó el defecto; no se volvió a contar la del menú. La captura automática no se publica porque muestra el nombre de la cuenta de prueba.
+**Nueva comprobación (18-dic-2026, 16:56):** la sección Consolas de la página de marca muestra "1 artículos" (MICROSOFT Consola Xbox Series S de 512 GB). La sección ya no está vacía, que es lo que describe este defecto. Queda como observación que lista 1 consola, mientras que la categoría del menú tenía 4 cuando se detectó el defecto; no se volvió a contar la del menú. La captura automática no se publica porque muestra el nombre de la cuenta de prueba.
 
 **Seguimiento:** CE10[xbox] vigila la página de marca; CF03[xbox] llega a la consola por el menú y CF05 por la búsqueda. CF05 sigue usando la búsqueda "xbox series s", elegida mientras la sección estaba vacía; no se cambió por el code freeze.
 
