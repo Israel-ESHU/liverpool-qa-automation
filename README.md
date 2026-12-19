@@ -68,7 +68,9 @@ liverpool-qa-automation/
 │   ├── RIESGOS.md              # Riesgos y mitigaciones
 │   ├── DEFECTOS.md             # Defectos en formato de ticket de Jira
 │   ├── jira/casos_xray.csv     # Casos para importar a Jira/Xray
-│   └── GUION_VIDEO.md          # Guion para el video
+│   ├── GUIA_DE_CASOS.md       # Explicación de los casos con ejemplos
+│   ├── RESULTADOS_WEB.md      # Evidencia de las ejecuciones web
+│   └── evidencia/             # Capturas de defectos
 ├── conftest.py                 # Driver, sesión, bolsa limpia, screenshots en fallos
 └── .github/workflows/tests.yml # CI: unitarias en cada push; contra el sitio, sólo a mano
 ```
@@ -185,6 +187,10 @@ Recomendaciones: ejecutar contra un ambiente de QA cuando exista (el sitio produ
 | Negativos | CN01, CN02, CN04, CN06–CN08 | Login con contraseña incorrecta y correo inválido; búsqueda sin resultados; XSS / SQL injection en buscador; zapato sin talla; checkout con bolsa vacía |
 | Edge cases | CE01, CE02, CE04, CE07, CE10 | Mayúsculas/acentos/espacios; entradas límite (500 caracteres, símbolos con emoji, ñ); mismo producto dos veces; URL de producto inexistente; búsquedas que redirigen a páginas de marca y su sección Consolas (Xbox vigila que no vuelva DEF-03; PlayStation como control) |
 | Unitarias | `-m unit` | Sin navegador: listado estable, stale, patrocinados, página de marca, ficha 404 y descarte de candidatos, marca y código, validación de la ficha (perfume, exclusiones de Xbox), ruta del menú, filtro de marca, clic tapado, panel de tallas que tapa el botón y CSV de Jira/Xray |
+
+[Matriz de trazabilidad](docs/CASOS_DE_PRUEBA.md#trazabilidad-del-examen) · Relación entre los puntos del examen, las pruebas y los resultados.
+
+[Guía de casos de prueba](docs/GUIA_DE_CASOS.md) · Qué valida cada caso y cómo seguir la compra de los seis productos en CF05.
 
 Detalle paso a paso, supuestos y preguntas abiertas en [docs/CASOS_DE_PRUEBA.md](docs/CASOS_DE_PRUEBA.md). Riesgos en [docs/RIESGOS.md](docs/RIESGOS.md). Defectos encontrados en [docs/DEFECTOS.md](docs/DEFECTOS.md).
 

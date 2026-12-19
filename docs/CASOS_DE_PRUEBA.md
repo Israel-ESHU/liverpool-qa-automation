@@ -1,5 +1,46 @@
 # Matriz de casos de prueba
 
+## Trazabilidad del examen
+
+Para seguir un caso, busca su identificador en esta tabla, en el código y en el [informe de ejecución](RESULTADOS_WEB.md). Por ejemplo, **CF05** significa *caso funcional 05*. El número identifica el caso aunque cambie el orden de ejecución. La [guía de casos](GUIA_DE_CASOS.md) explica los ejemplos sin necesidad de leer Python.
+
+| Punto del examen | Caso y código | Condición y acción | Criterio para aprobar |
+|---|---|---|---|
+| Sesión iniciada | [CF02](../tests/test_functional.py#L21-L25) | Abrir el inicio con una cuenta de prueba | Se reconoce la sesión, aparece el buscador y la página carga sin error de servidor |
+| 1 · Navegar por productos | [CF03](../tests/test_functional.py#L46-L64) | Recorrer el menú para botas y mocasines de hombre, perfume, computadora Lenovo, pantalla Sony y Xbox | En cada ruta se valida el listado, la marca cuando aplica, la ficha y el regreso al listado |
+| 2 · Agregar a la bolsa | [CF05](../tests/test_functional.py#L71-L97) | Con sesión y bolsa vacía, buscar y agregar los seis productos | Cada incorporación se confirma. Hay seis líneas y están los seis productos elegidos. Tras recargar se vuelve a comprobar la cantidad de líneas |
+| 3 · Ir a comprar | [CF05](../tests/test_functional.py#L99-L101) | Continuar desde la bolsa anterior | Carga el checkout. La prueba termina antes del pago |
+| Variante del punto 3 | [CF06](../tests/test_functional.py#L105-L112) | Con sesión y bolsa vacía, pulsar «Comprar ahora» desde la ficha de Xbox | Carga el checkout desde la ficha |
+
+**Alcance de la sesión.** CF03 usa el menú y no exige autenticación. CF05 sí exige sesión y utiliza el buscador. La evidencia cubre ambos recorridos por separado. Para demostrar toda la navegación por menú con autenticación obligatoria haría falta exigir la sesión también en CF03.
+
+### Cobertura complementaria
+
+Las condiciones siguientes amplían el ejercicio a partir del comportamiento de la tienda. La matriz detallada incluye el nombre de cada prueba para localizarla en pytest.
+
+| Qué puede salir mal | Casos | Qué se comprueba |
+|---|---|---|
+| El cliente no puede corregir su bolsa o encuentra enlaces rotos | CF07, CF09 | Se elimina el artículo y se revisan enlaces de anuncios y resultados orgánicos en pruebas independientes |
+| El sitio acepta datos o acciones inválidas | [CN01, CN02, CN04, CN06, CN07, CN08](../tests/test_negative.py) | Los casos negativos revisan acceso, buscador, talla y bolsa vacía |
+| Una situación poco habitual cambia el resultado | [CE01, CE02, CE04, CE07, CE10](../tests/test_edge_cases.py) | Los casos límite cubren escritura, entradas extremas, duplicados, fichas inexistentes y páginas de marca |
+| Cambia el catálogo, se elige otro producto o se genera un pedido real | [R3, R4, R5 y R8](RIESGOS.md) | Se comprueba la identidad, se controla la bolsa inicial y el recorrido se detiene antes del pago |
+
+### Evidencia por caso
+
+Resultados históricos del 18 de diciembre de 2026. Una variante es la misma prueba con otros datos. Por eso 17 identificadores producen 26 pruebas web.
+
+| Informe local | Casos | Resultado observado |
+|---|---|---|
+| `validacion_final.html` | CF03 × 6 y CF05 | 7 de 7 aprobadas |
+| `regresion_final.html` · Funcionales | CF02, CF03 × 6, CF05, CF06, CF07, CF09 | 11 aprobadas |
+| Misma regresión · Negativos | CN04, CN07, CN08 | 3 aprobadas. CN01, CN02 y las dos variantes de CN06 quedaron fuera de la ejecución |
+| Misma regresión · Límites | CE01, CE02 × 3, CE04, CE07, CE10 × 2 | 7 aprobadas. Xbox encontró producto y pytest lo marcó como fallo porque esperaba que fallara |
+| `retest_ce10.html` | CE10 con Xbox y PlayStation | Ambas aprobaron después de retirar la expectativa de fallo |
+
+Los informes se solapan. La regresión web tuvo 21 aprobaciones, un fallo y cuatro exclusiones. Los HTML locales pueden contener datos de sesión. La [evidencia compartida](RESULTADOS_WEB.md) resume los resultados sin publicar esos archivos.
+
+## Condiciones de prueba
+
 **Precondición general:** navegador Chrome actualizado, conexión estable, cuenta de prueba en liverpool.com.mx.
 **Datos:** `data/products.json`.
 **Precondición del listado:** los resultados pueden incluir productos patrocinados (etiqueta "Patrocinado") en cualquier posición, o ninguno. El flujo se certifica sólo con resultados **orgánicos**; los patrocinados tienen su propio caso (CF09).
@@ -9,13 +50,15 @@
 | ID | Caso | Precondición | Pasos | Resultado esperado | Test |
 |---|---|---|---|---|---|
 | CF02 | Home con sesión iniciada (incluye el antiguo CF01) | Credenciales o perfil | Abrir home | Título contiene "Liverpool", buscador visible, sin error de servidor y el header muestra el saludo | `test_cf02_home_con_sesion_iniciada` |
-| CF03 | **Navegar por el menú** a cada producto (×6) | — | Categorías → ruta del examen (Zapatos > Hombre > Botas / Mocasines de hombre; Belleza > Perfumes > Ver todo; Electrónica > Computación > Laptops + marca LENOVO; Electrónica > TV y Video > Pantallas + marca SONY; Videojuegos > Xbox > Consolas Xbox) → abrir el primer resultado **orgánico** que coincide → atrás | El título del listado es la categoría esperada; con filtro de marca, todos los productos son de esa marca; la ficha corresponde (marca + nombre + URL con los mismos filtros del listado: `debe_contener`, `alguna_de` y `excluir`; botas y mocasines dicen "hombre"; Xbox con categoría "Consolas"); el código coincide con el enlace; se muestra "Agregar a mi bolsa"; al regresar se conserva el listado (antiguo CE06) | `test_cf03_navegar_por_menu_a_producto[*]` |
+| CF03 | **Navegar por el menú** a cada producto (×6) | — | Categorías → ruta del examen (Zapatos > Hombre > Botas / Mocasines de hombre; Belleza > Perfumes > Ver todo; Electrónica > Computación > Laptops + marca LENOVO; Electrónica > TV y Video > Pantallas + marca SONY; Videojuegos > Xbox > Consolas Xbox) → abrir el primer resultado **orgánico** que coincide → atrás | El título del listado es la categoría esperada; con filtro de marca, todos los productos son de esa marca; la ficha corresponde (marca + nombre + URL con los mismos filtros del listado: `debe_contener`, `alguna_de` y `excluir`; botas y mocasines dicen "hombre"; Xbox con categoría "Consolas"); si la ficha muestra código, coincide con el enlace; se muestra "Agregar a mi bolsa"; al regresar se conserva el listado (antiguo CE06) | `test_cf03_navegar_por_menu_a_producto[*]` |
 | CF05 | **Flujo completo del examen** | Sesión + bolsa vacía | Llegar por el **buscador** a botas, mocasines, perfume, Lenovo, Sony y Xbox → agregar cada uno → abrir bolsa → recargar → Comprar | Cada ficha corresponde al producto (como CF03); si la talla se elige en un panel lateral, "Agregar a mi bolsa" debe quedar libre antes del clic; si una ficha no existe, se descarta con evidencia y se usa el siguiente resultado válido, máximo 3 (DEF-04); la oferta de garantía extendida se rechaza (RN27); exactamente 6 líneas en la bolsa, también tras recargar (antiguo CE05); se llega al checkout (sin pagar) | `test_cf05_flujo_completo_seis_productos_y_comprar_ahora` |
-| CF06 | Comprar ahora desde la ficha | Sesión | Ficha de Xbox → Comprar ahora | Se muestra checkout | `test_cf06_comprar_ahora_desde_ficha` |
+| CF06 | Comprar ahora desde la ficha | Sesión + bolsa vacía | Ficha de Xbox → Comprar ahora | Se muestra checkout | `test_cf06_comprar_ahora_desde_ficha` |
 | CF07 | Eliminar producto de la bolsa | Sesión + bolsa vacía | Agregar perfume → bolsa → Eliminar | Bolsa vacía | `test_cf07_eliminar_producto_de_bolsa` |
 | CF09 | Los enlaces del listado llevan a una ficha válida (búsquedas "perfume" y "xbox series s") | — | En cada búsqueda, abrir hasta 3 patrocinados y los 3 primeros candidatos orgánicos que usa el flujo | Ninguno lleva a "Página no encontrada". Es la prueba independiente de enlaces rotos: falla mientras exista DEF-01 o DEF-04, con captura de cada enlace y su ticket en `reports/enlaces_rotos.csv` | `test_cf09_enlaces_del_listado_llevan_a_ficha_valida` |
 
 ## Negativos
+
+CN01 y CN02 comienzan sin sesión. CN07 y CN08 requieren sesión y bolsa vacía. CN04 y CN06 parten del buscador.
 
 | ID | Caso | Pasos | Resultado esperado | Test |
 |---|---|---|---|---|
@@ -23,18 +66,20 @@
 | CN02 | Correo con formato inválido | Enviar "correo-sin-arroba" **con** contraseña (el login pide ambos en la misma pantalla, RN01) | El sitio indica el error y permanece en el login | `test_cn02_login_correo_formato_invalido` |
 | CN04 | Búsqueda sin resultados | Buscar cadena aleatoria | Mensaje "sin resultados", sin error | `test_cn04_busqueda_sin_resultados` |
 | CN06 | Inyección en buscador (×2: XSS, SQL) | Buscar los payloads | No se ejecuta JS (sin `alert`) y el sitio responde normal **o** el firewall bloquea la petición ("Access Denied", RN21); falla con un error 5xx real | `test_cn06_busqueda_con_inyeccion_es_segura[*]` |
-| CN07 | Zapato sin talla | Ficha de botas con "Tamaño: Seleccione una opción" → Agregar sin talla | Aviso "Elige las características del artículo para continuar." (RN12); la bolsa sigue vacía | `test_cn07_zapato_sin_talla_no_se_agrega` |
+| CN07 | Zapato sin talla | Ficha de botas con "Tamaño: Seleccione una opción" → Agregar sin talla | La bolsa sigue vacía. Se admite botón deshabilitado, aviso de talla o ausencia de confirmación de agregado. Sin selector, el caso se omite (RN12) | `test_cn07_zapato_sin_talla_no_se_agrega` |
 | CN08 | Checkout con bolsa vacía | Abrir bolsa vacía | No hay botón de pago habilitado | `test_cn08_checkout_con_bolsa_vacia` |
 
 ## Edge cases
 
+CE04 requiere sesión y bolsa vacía. Los demás parten de la página de inicio.
+
 | ID | Caso | Pasos | Resultado esperado | Test |
 |---|---|---|---|---|
 | CE01 | Mayúsculas, espacios y acento | Buscar "   MOCASÍNES   " (minúsculas ya lo cubre CF05) | Devuelve productos | `test_ce01_busqueda_tolera_mayusculas_acentos_y_espacios` |
-| CE02 | Entradas límite en el buscador (×3) | Buscar 500 caracteres, símbolos con emoji `#$%&/()😀` y ñ | Sin error de servidor; la página sigue siendo del sitio (dominio + buscador visible; el título de resultados es el término buscado). Con símbolos o emoji el buscador no navega; con 500 caracteres responde "Página no encontrada" (RN06) | `test_ce02_busqueda_entradas_limite[*]` |
+| CE02 | Entradas límite en el buscador (×3) | Buscar 500 caracteres, símbolos con emoji `#$%&/()😀` y ñ | Sin error de servidor. Se admite una página del sitio o un bloqueo de protección. RN06 describe lo observado en el buscador | `test_ce02_busqueda_entradas_limite[*]` |
 | CE04 | Mismo producto dos veces | Agregar perfume 2 veces | El resumen de la bolsa muestra "Subtotal (2 productos)"; 1 línea con cantidad 2 o 2 líneas. No se exige un aviso de producto repetido: la bolsa muestra la cantidad y el checkout el desglose | `test_ce04_mismo_producto_dos_veces` |
 | CE07 | URL de producto inexistente | Abrir /pdp/ con id falso | En ≤ 15 s se muestra "Página no encontrada", igual que con un producto retirado (DEF-01); ver solo el header no basta (RN16) | `test_ce07_url_de_producto_inexistente` |
-| CE10 | Búsqueda con el nombre de una marca de consolas (×2: xbox, playstation) | Buscar la marca → abrir la sección "Consolas" | Se llega a la página de marca y su sección de consolas muestra productos. **Xbox vigila DEF-03**: estuvo marcada como falla esperada estricta (`xfail`) mientras la sección estaba vacía; el 18-dic-2026 pasó (XPASS) porque el sitio lo corrigió, y se quitó la marca. PlayStation es el control | `test_ce10_busqueda_de_marca_lleva_a_pagina_de_marca[*]` |
+| CE10 | Búsqueda con el nombre de una marca de consolas (×2: xbox, playstation) | Buscar la marca → abrir la sección "Consolas" | Se llega a la página de marca y su sección de consolas muestra productos. **Xbox vigila DEF-03**: estuvo marcada como falla esperada estricta (`xfail`) mientras la sección estaba vacía. El 18-dic-2026 apareció producto (XPASS) y se retiró la marca. La causa del cambio no se confirmó. PlayStation es el control | `test_ce10_busqueda_de_marca_lleva_a_pagina_de_marca[*]` |
 
 ## Navegación por menú y segunda reducción (18-dic-2026, tarde)
 
