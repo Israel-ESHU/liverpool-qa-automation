@@ -44,18 +44,17 @@ En ejecuciones anteriores, la sección *Consolas* de la página de marca Xbox ap
 
 La revisión manual también encontró producto. Tras retirar la marca y conservar la comprobación del listado, Xbox y PlayStation pasaron en una segunda ejecución. El síntoma dejó de reproducirse. No se confirmó si cambió el inventario o la aplicación.
 
-## Ejecución manual en GitHub Actions
+## Ejecución manual en GitHub Actions · functional
 
-En una ejecución independiente de las anteriores, el filtro `functional` seleccionó 11 pruebas. Chrome se ejecutó sin interfaz gráfica en Ubuntu.
+En una ejecución posterior, después de configurar los GitHub Secrets, el filtro `functional` seleccionó 11 pruebas. Chrome se ejecutó sin interfaz gráfica en Ubuntu.
 
 | Casos | Resultado | Evidencia |
 |---|---|---|
-| CF03 · Seis rutas de menú | 6 fallos | Las seis capturas muestran «Access Denied» al abrir la página de inicio. Selenium agotó los 20 segundos de espera del botón Categorías antes de entrar a cada ruta. |
-| CF02, CF05, CF06 y CF07 | 4 omitidas | No se detectó una sesión activa y no había credenciales configuradas. |
-| CF09 · Enlaces de productos | 1 aprobada | La prueba pudo buscar productos y revisar enlaces en su propia sesión de navegador. |
+| CF03 · Seis rutas de menú | 6 fallos | Las seis capturas del reporte muestran «Access Denied» en la página de inicio. El menú Categorías no estaba disponible y Selenium agotó los 20 segundos de espera. |
+| CF02, CF05, CF06 y CF07 | 4 errores durante la preparación | La sesión no estaba activa. Las pruebas intentaron abrir el acceso, pero el enlace «Iniciar sesión» tampoco apareció. No se llegó a enviar el formulario. |
+| CF09 · Enlaces de productos | 1 aprobada | La prueba pudo buscar productos y revisar enlaces. |
 
-**Alcance del hallazgo.** Esta ejecución no permite evaluar las seis rutas ni la compra autenticada. El informe confirma la denegación de acceso en CF03, pero no identifica la regla que la provocó. El riesgo está documentado en [R1](RIESGOS.md). Para repetir la prueba en CI se recomienda acordar un entorno de QA autorizado con el equipo del sitio.
-
+El resultado fue **1 aprobada, 6 fallidas y 4 con error de preparación**. Los errores de inicio de sesión muestran que el flujo pasó a intentar usar las credenciales configuradas. No demuestran que el correo y la contraseña sean correctos, porque no se alcanzó el formulario de acceso. Las capturas de CF03 muestran la denegación desde el runner de GitHub Actions. El reporte no identifica qué regla causó el bloqueo. El riesgo está documentado en [R1](RIESGOS.md). Para validar el recorrido autenticado en CI, se recomienda solicitar un entorno de QA autorizado al equipo del sitio.
 ## Cómo revisar la evidencia
 
 | Informe HTML local | Qué buscar |

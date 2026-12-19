@@ -13,7 +13,7 @@ Incluye **casos funcionales, negativos, edge cases** y un **análisis de riesgos
 
 **[Ver resultados de Selenium y los seis productos validados](docs/RESULTADOS_WEB.md)**
 
-El flujo de compra llegó al checkout con seis artículos. Las siete pruebas del recorrido principal pasaron en Chrome. GitHub Actions ejecuta por separado las 55 pruebas unitarias.
+En Chrome local, CF05 llegó al checkout con seis artículos y las seis variantes de CF03 pasaron. En GitHub Actions, una ejecución web recibió «Access Denied» y no pudo completar las rutas. Las 55 pruebas unitarias se ejecutan por separado.
 
 📹 **Video de la solución:** `<pega aquí el enlace a tu video>`
 
