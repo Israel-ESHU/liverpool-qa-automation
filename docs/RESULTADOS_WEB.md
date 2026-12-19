@@ -44,6 +44,18 @@ En ejecuciones anteriores, la sección *Consolas* de la página de marca Xbox ap
 
 La revisión manual también encontró producto. Tras retirar la marca y conservar la comprobación del listado, Xbox y PlayStation pasaron en una segunda ejecución. El síntoma dejó de reproducirse. No se confirmó si cambió el inventario o la aplicación.
 
+## Ejecución manual en GitHub Actions
+
+En una ejecución independiente de las anteriores, el filtro `functional` seleccionó 11 pruebas. Chrome se ejecutó sin interfaz gráfica en Ubuntu.
+
+| Casos | Resultado | Evidencia |
+|---|---|---|
+| CF03 · Seis rutas de menú | 6 fallos | Las seis capturas muestran «Access Denied» al abrir la página de inicio. Selenium agotó los 20 segundos de espera del botón Categorías antes de entrar a cada ruta. |
+| CF02, CF05, CF06 y CF07 | 4 omitidas | No se detectó una sesión activa y no había credenciales configuradas. |
+| CF09 · Enlaces de productos | 1 aprobada | La prueba pudo buscar productos y revisar enlaces en su propia sesión de navegador. |
+
+**Alcance del hallazgo.** Esta ejecución no permite evaluar las seis rutas ni la compra autenticada. El informe confirma la denegación de acceso en CF03, pero no identifica la regla que la provocó. El riesgo está documentado en [R1](RIESGOS.md). Para repetir la prueba en CI se recomienda acordar un entorno de QA autorizado con el equipo del sitio.
+
 ## Cómo revisar la evidencia
 
 | Informe HTML local | Qué buscar |

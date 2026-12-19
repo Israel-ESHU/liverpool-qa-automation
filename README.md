@@ -159,11 +159,17 @@ python -m utils.stability_report reports/diagnostico.log reports/estabilidad.xml
 
 26 pruebas contra el sitio (7 con sesión) y 55 unitarias. Empezó con 47 pruebas y 28 min; las reducciones y sus motivos están en [docs/CASOS_DE_PRUEBA.md](docs/CASOS_DE_PRUEBA.md#navegación-por-menú-y-segunda-reducción-18-dic-2026-tarde).
 
-| Cuándo | Comando | Qué corre |
-| --- | --- | --- |
-| Cada cambio al código de pruebas (CI, en cada push) | `pytest -m unit` | 55 unitarias, sin navegador (~30 s) |
-| Después de cada despliegue | `pytest -m "smoke or e2e" -p no:rerunfailures` | CF02 (home con sesión) y el flujo completo del examen (CF05) |
-| Nocturno | `pytest -m "not unit" -p no:rerunfailures` | Las 26 pruebas contra el sitio |
+En cada push y pull request, GitHub Actions ejecuta las 55 pruebas unitarias sin navegador. Las pruebas web se lanzan manualmente.
+
+**Para reproducir el ejercicio**, completa la instalación y prepara una cuenta de prueba exclusiva con sesión iniciada en Chrome. CF05 vacía la bolsa al comenzar. Ejecuta desde la raíz del proyecto con el entorno virtual activo.
+
+```bash
+python -m pytest -m functional -k "cf03 or cf05" -p no:rerunfailures --html=reports/ejercicio.html --log-file=reports/ejercicio.log --self-contained-html
+```
+
+Se seleccionan seis rutas de menú (CF03) y una compra conjunta hasta el checkout (CF05). CF03 permite navegación sin sesión y CF05 requiere autenticación. Si CF05 aparece como `SKIPPED`, queda pendiente validar la compra conjunta.
+
+En la [ejecución manual de GitHub Actions](docs/RESULTADOS_WEB.md#ejecución-manual-en-github-actions), las seis rutas de menú recibieron `Access Denied`. Para revisar la evidencia local consulta el informe de Selenium.
 
 ### Validación web del 18 de diciembre de 2026
 
